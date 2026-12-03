@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Quantum-safe keys won't save a compromised kernel">
+<meta property="og:description" content="Post-quantum cryptography is future-proofing for 2027+. A shared Linux kernel leaves blockchain validators exposed today.">
+<meta property="og:type" content="article">
+<title>Quantum-safe keys won't save a compromised kernel</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #2b2926;
+    --ink-strong: #181715;
+    --muted: #6e6a62;
+    --accent: #a62b2b;
+    --rule: #e4dfd5;
+    --code-bg: #f4f1ea;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 56px 24px 88px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 18px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  article {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 30px;
+  }
+
+  .meta-date {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: #3f3c37;
+    margin: 0 0 20px;
+  }
+
+  .dek {
+    font-size: 20px;
+    line-height: 1.56;
+    color: #3a3732;
+    margin: 0 0 24px;
+  }
+
+  h2 {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.26;
+    letter-spacing: -0.015em;
+    color: #4a4741;
+    margin: 44px 0 16px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 19px;
+  }
+
+  ul {
+    margin: 0 0 24px;
+    padding-left: 24px;
+  }
+
+  li {
+    margin-bottom: 14px;
+  }
+
+  strong {
+    color: var(--ink-strong);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1.2px;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: 0.84em;
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 3px;
+    color: #24221e;
+  }
+
+  figure {
+    margin: 28px -24px 30px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  figcaption {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--muted);
+    margin-top: 10px;
+    padding: 0 4px;
+  }
+
+  .table-wrap {
+    margin: 30px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--ink-strong);
+    padding: 10px 12px 10px 0;
+    border-bottom: 1.8px solid var(--ink-strong);
+  }
+
+  tbody td {
+    padding: 12px 12px 12px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    color: #3a3833;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 1.8px solid var(--ink-strong);
+  }
+
+  tbody td:first-child {
+    font-weight: 700;
+    color: var(--ink-strong);
+    white-space: nowrap;
+  }
+
+  .closing {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-strong);
+  }
+
+  @media (max-width: 800px) {
+    figure { margin: 24px 0 26px; }
+    h1 { font-size: 32px; }
+    body { font-size: 17px; padding: 32px 18px 64px; }
+  }
+
+  @media print {
+    @page {
+      size: letter;
+      margin: 0.68in 0.72in;
+    }
+    body {
+      padding: 0;
+      font-size: 10.8pt;
+      line-height: 1.6;
+    }
+    article { max-width: 100%; }
+    figure { margin: 16px 0 18px; }
+    h1 { font-size: 26pt; }
+    .dek { font-size: 12pt; }
+    h2 { font-size: 14.5pt; margin-top: 22px; }
+  }
+</style>
+</head>
+<body>
+<article>
+  <header>
+    <div class="meta-date">3 December 2026 &middot; Infrastructure Security</div>
+    <h1>Quantum-safe keys won't save a compromised kernel</h1>
+    <p class="dek">Post-quantum cryptography is future-proofing for hardware that has not been built yet. A decade-old Linux bug sits beneath almost every blockchain validator today, and even quantum-safe keys cannot protect a host an attacker already controls.</p>
+  </header>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="496" viewBox="0 0 920 496">
+<rect x="1" y="1" width="918" height="494" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="39" y="48" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="27.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.4">Quantum-safe math. Diverse clients. <tspan fill="#a62b2b">One shared kernel.</tspan></text>
+<rect x="39" y="66" width="842" height="54" rx="4" fill="#e9eff4" stroke="#9bb2c7" stroke-width="1.2"/>
+<rect x="39" y="66" width="5" height="54" rx="2" fill="#2c4c6b"/>
+<text x="57" y="87" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#2c4c6b" letter-spacing="1.2">CRYPTOGRAPHY · MOVING TO POST-QUANTUM IN 2027</text>
+<text x="867" y="87" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2c4c6b" text-anchor="end">Protects against future quantum hardware</text>
+<text x="57" y="107" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#3a4a58">Solana asset PQC targeted 31 Mar 2027 (Falcon, ML-DSA, SLH-DSA) &middot; Ethereum &amp; Quantumglow consensus aimed at end of 2027</text>
+<rect x="39" y="162" width="48" height="206" fill="#3b5978"/>
+<text x="63.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 63.0 177)" dy="0.34em">Geth</text>
+<text x="63.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Go</text>
+<rect x="92" y="162" width="48" height="206" fill="#5c4c7a"/>
+<text x="116.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 116.0 177)" dy="0.34em">Nethermind</text>
+<text x="116.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">C#</text>
+<rect x="145" y="162" width="48" height="206" fill="#59663d"/>
+<text x="169.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 169.0 177)" dy="0.34em">Besu</text>
+<text x="169.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Java</text>
+<rect x="198" y="162" width="48" height="206" fill="#3b5978"/>
+<text x="222.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 222.0 177)" dy="0.34em">Erigon</text>
+<text x="222.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Go</text>
+<rect x="251" y="162" width="48" height="206" fill="#8e4a2d"/>
+<text x="275.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 275.0 177)" dy="0.34em">Reth</text>
+<text x="275.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Rust</text>
+<rect x="304" y="162" width="48" height="206" fill="#8e4a2d"/>
+<text x="328.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 328.0 177)" dy="0.34em">Lighthouse</text>
+<text x="328.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Rust</text>
+<rect x="357" y="162" width="48" height="206" fill="#3b5978"/>
+<text x="381.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 381.0 177)" dy="0.34em">Prysm</text>
+<text x="381.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Go</text>
+<rect x="410" y="162" width="48" height="206" fill="#59663d"/>
+<text x="434.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 434.0 177)" dy="0.34em">Teku</text>
+<text x="434.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Java</text>
+<rect x="463" y="162" width="48" height="206" fill="#86753d"/>
+<text x="487.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 487.0 177)" dy="0.34em">Nimbus</text>
+<text x="487.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Nim</text>
+<rect x="516" y="162" width="48" height="206" fill="#3a6970"/>
+<text x="540.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 540.0 177)" dy="0.34em">Lodestar</text>
+<text x="540.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">TS</text>
+<text x="39" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#706b62" letter-spacing="0.9" text-anchor="start">ETHEREUM</text>
+<line x1="39" y1="155" x2="564" y2="155" stroke="#cfc9be" stroke-width="1"/>
+<rect x="582" y="162" width="48" height="206" fill="#8e4a2d"/>
+<text x="606.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 606.0 177)" dy="0.34em">Agave</text>
+<text x="606.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">Rust</text>
+<rect x="635" y="162" width="48" height="206" fill="#474d57"/>
+<text x="659.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 659.0 177)" dy="0.34em">Firedancer</text>
+<text x="659.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">C</text>
+<text x="582" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#706b62" letter-spacing="0.9" text-anchor="start">SOLANA</text>
+<line x1="582" y1="155" x2="683" y2="155" stroke="#cfc9be" stroke-width="1"/>
+<rect x="701" y="162" width="48" height="206" fill="#676f7c"/>
+<text x="725.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 725.0 177)" dy="0.34em">xrpld</text>
+<text x="725.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">C++</text>
+<text x="725.0" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#706b62" letter-spacing="0.9" text-anchor="middle">XRPL</text>
+<line x1="701" y1="155" x2="749" y2="155" stroke="#cfc9be" stroke-width="1"/>
+<rect x="767" y="162" width="48" height="206" fill="#2d3036"/>
+<text x="791.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 791.0 177)" dy="0.34em">hl-node</text>
+<text x="791.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">closed</text>
+<text x="791.0" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#706b62" letter-spacing="0.9" text-anchor="middle">HYPERLIQUID</text>
+<line x1="767" y1="155" x2="815" y2="155" stroke="#cfc9be" stroke-width="1"/>
+<rect x="833" y="162" width="48" height="206" fill="#676f7c"/>
+<text x="857.0" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start" transform="rotate(90 857.0 177)" dy="0.34em">Bitcoin Core</text>
+<text x="857.0" y="358" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#dedbd2" text-anchor="middle">C++</text>
+<text x="857.0" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" font-weight="700" fill="#706b62" letter-spacing="0.9" text-anchor="middle">BITCOIN</text>
+<line x1="833" y1="155" x2="881" y2="155" stroke="#cfc9be" stroke-width="1"/>
+<rect x="39" y="368" width="842" height="52" fill="#191917"/>
+<text x="53" y="389" font-family="'Consolas', 'Courier New', monospace" font-size="11.5" font-weight="700" fill="#ebe8e0" letter-spacing="1.8">LINUX KERNEL</text>
+<text x="867" y="389" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#e68a8a" text-anchor="end">Shared across ~90–100% of validators &middot; Reachable today</text>
+<polyline points="39,407 92,403 138,410 195,402 242,409 298,401 356,410 412,403 465,408 524,401 578,410 640,403 696,409 755,402 812,408 881,404" fill="none" stroke="#d43535" stroke-width="2.4" stroke-linejoin="miter"/>
+<rect x="39" y="439" width="3.5" height="17" fill="#a62b2b"/>
+<text x="51" y="452" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1c1b18">A flaw in the bottom layer reaches every client and signing key above it.</text>
+<text x="881" y="452" font-family="'Consolas', 'Courier New', monospace" font-size="10.2" fill="#78736a" letter-spacing="1.0" text-anchor="end">15 CLIENTS · 8 LANGUAGES · 5 NETWORKS</text>
+</svg>
+  </figure>
+
+  <p>Over the past few days, crypto markets and security teams were consumed by rumors that an AI lab had cracked RSA-2048. The chatter grew loud enough that Germany's federal cybersecurity agency, the BSI, announced it was reviewing the claims. The rumor turned out to be false. On 30 November, <a href="https://www.anthropic.com/">Anthropic</a> published four papers describing theoretical quantum algorithms targeting structured lattice problems (the math behind NIST's post-quantum standards, not RSA). An independent 21-member Cryptography Incident Review Group confirmed the speedups only appear at impractical, "galactic" parameter sizes and still require a fault-tolerant quantum computer that does not yet exist.</p>
+
+  <p>Even so, the scare compressed timelines across the industry. On 2 December, eight major tech firms (Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle) joined U.S. cyber agencies in urging a faster move to post-quantum cryptography. That same day, the <a href="https://pq.ethereum.org/">Ethereum Foundation</a> put its full weight behind making Ethereum quantum-resistant before the end of 2027, pulling forward a roadmap that previously pointed to 2029 (a strategic target rather than a locked hard-fork schedule). On 3 December, the <a href="https://solana.com/">Solana Foundation</a>, Anza and Firedancer set 31 March 2027 as their target for mainnet post-quantum asset security, with a consensus upgrade called Quantumglow aimed at the end of 2027.</p>
+
+  <p>Starting that migration early makes sense. Replacing signature schemes across live blockchains takes quarters or years, and waiting until fault-tolerant quantum hardware exists would be too late.</p>
+
+  <p>The mistake is treating future cryptography as the only urgent threat while leaving the machine underneath it exposed. Five weeks before Anthropic's theoretical lattice papers rattled crypto markets, the exact same lab disclosed an attack that needed zero qubits. An unreleased internal model had taken a ten-year-old Linux kernel bug and turned it into unauthenticated remote root access.</p>
+
+  <p>Blockchains are now hardening two layers above the operating system: post-quantum cryptography at the top, and multi-language client diversity in the middle. Ethereum runs more than a dozen execution and consensus clients across six languages; Solana runs Firedancer in C alongside Rust-based Agave. Beneath both sits the one layer almost every validator shares: the Linux kernel. An attacker who gets code execution inside that kernel does not need a quantum computer, does not need to break an elliptic curve, and does not need a bug in the blockchain client. They can use whatever signing key lives on the machine, classical or post-quantum, to vote however they choose.</p>
+
+  <h2>A live threat versus a 2027 build</h2>
+
+  <p>On 15 October, the Linux kernel's CVE team published <a href="https://www.cve.org/CVERecord?id=CVE-2026-98432">CVE-2026-98432</a>, a use-after-free in the code that handles incoming IPv4 TCP connections (<code>tcp_v4_syn_recv_sock</code>). It shipped in every kernel since Linux 4.4 in 2016. The trigger needs no login: a SYN packet carrying IPv4 options, sent to any listening IPv4 TCP port, plus a race the attacker has to win. The Linux CNA, <a href="https://access.redhat.com/security/cve/CVE-2026-98432">Red Hat</a> and <a href="https://ubuntu.com/security/CVE-2026-98432">Ubuntu</a> rate it 9.8 Critical. SUSE, Oracle and Amazon score it 8.1, because the race is hard to win.</p>
+
+  <p>On 27 October, Anthropic, which also reported the bug, said an unreleased internal model had turned it into unauthenticated remote root on a server exposing a Multipath TCP (MPTCP) listener. Two caveats belong next to that sentence. Anthropic is the only source for that full remote-root chain, which has not been released publicly. And an MPTCP listener is a specific configuration, so the demonstration does not prove that every Linux validator can be taken over remotely. The flaw itself is broader: Red Hat warns that disabling MPTCP does not fully mitigate it.</p>
+
+  <p>Patching was slow and uneven in the exact place blockchains lean on most. Debian shipped fixed kernels on 16 and 17 October, and RHEL on 1 November. Canonical did not release <a href="https://ubuntu.com/security/notices/USN-9022-1">USN-9022-1</a> for mainstream Ubuntu LTS kernels (22.04, 24.04 and 26.04) until 10 November: 26 days after CVE publication, and two full weeks after Anthropic went public with its remote-root demonstration. FIPS builds followed on 10 to 13 November. Automated internet scanning probing for the bug began shortly after disclosure, and proof-of-concept repositories appeared on GitHub.</p>
+
+  <p>As of 3 December, CVE-2026-98432 is not on CISA's Known Exploited Vulnerabilities list, and no blockchain outage, stolen key or lost stake has been attributed to it. Everything that follows is a hypothetical built on it.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="456" viewBox="0 0 920 456">
+<rect x="1" y="1" width="918" height="454" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">TIMELINE COMPARISON · AS OF 3 DECEMBER 2026</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">Two threats on two clocks</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">How CVE-2026-98432 played out on live Linux hosts vs. the post-quantum timelines announced this week</text>
+<rect x="36" y="104" width="848" height="138" rx="5" fill="#ffffff" stroke="#e3ddd3" stroke-width="1"/>
+<rect x="36" y="104" width="5" height="138" rx="2" fill="#a62b2b"/>
+<text x="54" y="128" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#a62b2b" letter-spacing="0.8">LINUX KERNEL BUG (CVE-2026-98432) — ALREADY REACHABLE</text>
+<text x="868" y="128" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#a62b2b" text-anchor="end">0 QUBITS · 26-DAY UBUNTU LTS GAP</text>
+<line x1="106" y1="180" x2="806" y2="180" stroke="#e7b8b8" stroke-width="8" stroke-linecap="round"/>
+<line x1="438" y1="180" x2="806" y2="180" stroke="#a62b2b" stroke-width="8" stroke-linecap="round"/>
+<text x="622.0" y="164" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" text-anchor="middle">14 days exposed after exploit disclosure</text>
+<circle cx="106" cy="180" r="5.5" fill="#ffffff" stroke="#a62b2b" stroke-width="2.6"/>
+<text x="106" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#a62b2b" text-anchor="middle">15 Oct</text>
+<text x="106" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#3a3833" text-anchor="middle">CVE published</text>
+<text x="106" y="229" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">(bug live since 2016)</text>
+<circle cx="186" cy="180" r="5.5" fill="#ffffff" stroke="#4a4843" stroke-width="2.6"/>
+<text x="186" y="154" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#4a4843" text-anchor="middle">16–17 Oct</text>
+<text x="186" y="167" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52" text-anchor="middle">Debian patched</text>
+<circle cx="438" cy="180" r="5.5" fill="#ffffff" stroke="#a62b2b" stroke-width="2.6"/>
+<text x="438" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#a62b2b" text-anchor="middle">27 Oct</text>
+<text x="438" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#3a3833" text-anchor="middle">Anthropic demo</text>
+<text x="438" y="229" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">(AI remote root)</text>
+<circle cx="612" cy="180" r="5.5" fill="#ffffff" stroke="#4a4843" stroke-width="2.6"/>
+<text x="612" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#4a4843" text-anchor="middle">1 Nov</text>
+<text x="612" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#3a3833" text-anchor="middle">RHEL patched</text>
+<circle cx="806" cy="180" r="5.5" fill="#ffffff" stroke="#1c1b18" stroke-width="2.6"/>
+<text x="806" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1b18" text-anchor="middle">10 Nov</text>
+<text x="806" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#3a3833" text-anchor="middle">Ubuntu LTS patched</text>
+<text x="806" y="229" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">(USN-9022-1)</text>
+<rect x="36" y="256" width="848" height="138" rx="5" fill="#ffffff" stroke="#e3ddd3" stroke-width="1"/>
+<rect x="36" y="256" width="5" height="138" rx="2" fill="#2c4c6b"/>
+<text x="54" y="280" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#2c4c6b" letter-spacing="0.8">POST-QUANTUM MIGRATION — FUTURE-PROOFING HORIZON</text>
+<text x="868" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#5e5a52" text-anchor="end">RSA-2048 UNBROKEN · CRQC NOT YET BUILT</text>
+<line x1="118" y1="328" x2="642" y2="328" stroke="#bfd0df" stroke-width="6" stroke-linecap="round"/>
+<line x1="642" y1="328" x2="802" y2="328" stroke="#c8c3b8" stroke-width="4" stroke-dasharray="6,5"/>
+<circle cx="118" cy="328" r="5.5" fill="#ffffff" stroke="#5e5a52" stroke-width="2.5"/>
+<text x="118" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#5e5a52" text-anchor="middle">30 Nov 2026</text>
+<text x="118" y="350" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2c2b28" text-anchor="middle">Anthropic lattice papers</text>
+<text x="118" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">Asymptotic; no live break</text>
+<circle cx="286" cy="328" r="5.5" fill="#ffffff" stroke="#1c1b18" stroke-width="2.5"/>
+<text x="286" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1b18" text-anchor="middle">2–3 Dec 2026</text>
+<text x="286" y="350" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2c2b28" text-anchor="middle">EF & Solana accelerate</text>
+<text x="286" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">Big Tech & U.S. PQC push</text>
+<circle cx="466" cy="328" r="5.5" fill="#ffffff" stroke="#2c4c6b" stroke-width="2.5"/>
+<text x="466" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#2c4c6b" text-anchor="middle">31 Mar 2027</text>
+<text x="466" y="350" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2c2b28" text-anchor="middle">Solana asset PQC target</text>
+<text x="466" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">NIST backup recovery keys</text>
+<circle cx="642" cy="328" r="5.5" fill="#ffffff" stroke="#2c4c6b" stroke-width="2.5"/>
+<text x="642" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#2c4c6b" text-anchor="middle">End of 2027</text>
+<text x="642" y="350" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2c2b28" text-anchor="middle">EF pqai27 & Quantumglow</text>
+<text x="642" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">Consensus & account targets</text>
+<circle cx="802" cy="328" r="5.5" fill="#ffffff" stroke="#78736a" stroke-width="2.5"/>
+<text x="802" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#78736a" text-anchor="middle">2029+ / Unknown</text>
+<text x="802" y="350" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2c2b28" text-anchor="middle">Cryptographic quantum</text>
+<text x="802" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#706b62" text-anchor="middle">Hardware needed vs ECC/RSA</text>
+<text x="36" y="421" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1b18">Both timelines matter, but only one threat requires no new physics to trigger an outage or key compromise today.</text>
+<text x="36" y="440" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#7a756c">Sources: Linux CVE / Debian / Red Hat / Canonical USN-9022-1; Anthropic (27 Oct, 30 Nov 2026); Ethereum Foundation (2 Dec); Solana Foundation (3 Dec 2026).</text>
+</svg>
+    <figcaption>Figure 1. The 26-day Ubuntu LTS exposure window for CVE-2026-98432 alongside the accelerated 2027+ post-quantum roadmaps announced in early December 2026.</figcaption>
+  </figure>
+
+  <p>Drop the conditions on CVE-2026-98432: the hard-to-win race, and the MPTCP listener requirement. Assume the next bug in the kernel's network stack gives remote code execution on a default install of a mainstream Linux distribution, with no login and no user interaction.</p>
+
+  <p>That is a hypothetical, but neither half of it is new. In 2019, Netflix disclosed SACK Panic (CVE-2019-11477), a remotely triggered kernel panic in Linux kernels from 2.6.29 onward. That bug could only crash machines. CVE-2026-98432 sits in the same TCP stack, and Anthropic says it got root out of it in one configuration. Now that frontier AI models are being aimed directly at decades-old C networking code, a future bug with the reach of the first and the payoff of the second is on a much shorter clock than a fault-tolerant quantum computer.</p>
+
+  <h2>Why post-quantum keys still fail on a compromised host</h2>
+
+  <p>Post-quantum cryptography solves a very specific problem: it stops an external attacker from taking an on-chain public key and deriving the private key mathematically with a future quantum computer. Solana's planned recovery schemes (Falcon-512, ML-DSA-44, SLH-DSA-128s) and hash-based validator signatures like Ethereum's <code>leanXMSS</code> or Solana's proposed <code>Ax</code> are built to block that math attack.</p>
+
+  <p>A kernel exploit walks right past it. Network-stack bugs are the worst class for validators because a peer-to-peer network only works if nodes accept connections from machines they have never seen. Once attacker code runs in the kernel, it runs underneath every process, user account, container boundary and permission check on the server. Containers share the host's kernel, so a containerized validator is no better off.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="444" viewBox="0 0 920 444">
+<rect x="1" y="1" width="918" height="442" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">ATTACK PATH COMPARISON · CRYPTOGRAPHY VS. HOST OS</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">Why post-quantum keys still fail on a compromised host</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">Post-quantum signatures block external math attacks, not an attacker already running inside the validator&apos;s kernel</text>
+<rect x="36" y="108" width="412" height="286" rx="6" fill="#ffffff" stroke="#c5d3e0" stroke-width="1.2"/>
+<rect x="36" y="108" width="412" height="36" rx="6" fill="#e9eff4"/>
+<rect x="36" y="136" width="412" height="8" fill="#e9eff4"/>
+<text x="52" y="131" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#2c4c6b" letter-spacing="0.6">QUANTUM ATTACK — WHAT PQC STOPS</text>
+<rect x="52" y="162" width="380" height="52" rx="4" fill="#f3f7fa" stroke="#d4e0eb" stroke-width="1.1"/>
+<text x="64" y="183" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c2f42">1. Public key observed on-chain</text>
+<text x="64" y="201" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#4b5e70">Attacker collects validator or wallet public key</text>
+<line x1="242.0" y1="214" x2="242.0" y2="230" stroke="#8da6be" stroke-width="1.8"/>
+<polygon points="237.5,226 246.5,226 242.0,232" fill="#8da6be"/>
+<rect x="52" y="234" width="380" height="52" rx="4" fill="#f3f7fa" stroke="#d4e0eb" stroke-width="1.1"/>
+<text x="64" y="255" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c2f42">2. Cryptographic inversion attempted</text>
+<text x="64" y="273" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#4b5e70">Requires fault-tolerant quantum computer (not yet built)</text>
+<line x1="242.0" y1="286" x2="242.0" y2="302" stroke="#8da6be" stroke-width="1.8"/>
+<polygon points="237.5,298 246.5,298 242.0,304" fill="#8da6be"/>
+<rect x="52" y="306" width="380" height="52" rx="4" fill="#e3eef7" stroke="#2c4c6b" stroke-width="1.1"/>
+<text x="64" y="327" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c2f42">3. Blocked by post-quantum schemes</text>
+<text x="64" y="345" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#4b5e70">Falcon, ML-DSA, SLH-DSA, leanXMSS & Ax resist Shor's algorithm</text>
+<text x="52" y="382" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#2c4c6b">RESULT: PRIVATE KEY REMAINS SAFE FROM MATH BREAKS</text>
+<rect x="472" y="108" width="412" height="286" rx="6" fill="#ffffff" stroke="#dfbdbd" stroke-width="1.2"/>
+<rect x="472" y="108" width="412" height="36" rx="6" fill="#f7e8e8"/>
+<rect x="472" y="136" width="412" height="8" fill="#f7e8e8"/>
+<text x="488" y="131" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#a62b2b" letter-spacing="0.6">KERNEL EXPLOIT — WHAT PQC CANNOT STOP</text>
+<rect x="488" y="162" width="380" height="52" rx="4" fill="#fdf6f6" stroke="#ebd0d0" stroke-width="1.1"/>
+<text x="500" y="183" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#3d1818">1. Unauthenticated packet hits exposed TCP port</text>
+<text x="500" y="201" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6e4b4b">Triggers kernel memory bug (zero qubits, no login)</text>
+<line x1="678.0" y1="214" x2="678.0" y2="230" stroke="#c98080" stroke-width="1.8"/>
+<polygon points="673.5,226 682.5,226 678.0,232" fill="#c98080"/>
+<rect x="488" y="234" width="380" height="52" rx="4" fill="#fdf6f6" stroke="#ebd0d0" stroke-width="1.1"/>
+<text x="500" y="255" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#3d1818">2. Ring 0 code runs beneath containers & client</text>
+<text x="500" y="273" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#6e4b4b">Bypasses user permissions and host slashing protection</text>
+<line x1="678.0" y1="286" x2="678.0" y2="302" stroke="#c98080" stroke-width="1.8"/>
+<polygon points="673.5,298 682.5,298 678.0,304" fill="#c98080"/>
+<rect x="488" y="306" width="380" height="52" rx="4" fill="#a62b2b" stroke="#8c2222" stroke-width="1.1"/>
+<text x="500" y="327" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">3. Attacker commands the live hot signing key</text>
+<text x="500" y="345" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#f5dede">Signs with ECDSA, BLS, or post-quantum keys alike</text>
+<text x="488" y="382" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#a62b2b">RESULT: OFF SWITCH · FORGED VOTES · PERSISTENT ROOTKIT</text>
+<text x="36" y="421" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1b18">Validators sign continuously without a human in the loop. Any key kept hot on the host inherits the host kernel&apos;s flaws.</text>
+</svg>
+    <figcaption>Figure 2. Post-quantum cryptography defends the signature math against external quantum adversaries; a Ring 0 kernel compromise takes over the host where active validator keys live.</figcaption>
+  </figure>
+
+  <p>On a validator host, kernel control comes in four layers, each worse than the last:</p>
+
+  <ul>
+    <li><strong>An off switch.</strong> The attacker can crash or quietly stall the client. Across enough stake, that alone stops a chain.</li>
+    <li><strong>The hot signing key.</strong> A validator signs continuously with no human in the loop, so its active key must be usable on that machine (or via a reachable remote signer). Ethereum's documentation explicitly notes that validator keys must be held in a hot wallet. Replacing ECDSA or BLS with post-quantum signatures does not change that operational fact: whatever the validator can sign, the attacker can sign, from anywhere, until the key is retired.</li>
+    <li><strong>Votes the operator never cast.</strong> With signing access, the attacker decides how that stake votes: two conflicting votes in the same round, no support for blocks it wants censored, or support for a competing chain. Slashing protection on the same host, which stops operators double-signing by mistake, stops nothing here. On Ethereum it can also redirect the fees the validator earns from proposing blocks.</li>
+    <li><strong>A place to hide.</strong> Kernel-level access can conceal itself and survive a client reinstall. Patching closes the hole. It does not evict anyone already inside.</li>
+  </ul>
+
+  <h2>Stolen keys break the economics before anyone breaks the math</h2>
+
+  <p>Proof of stake rests on one bet: misbehaving costs the misbehaver. Ethereum enforces it with slashing. A validator caught signing conflicting votes is forced out over 36 days, and halfway through it takes a second penalty that grows with how much stake was slashed in the same window. The <a href="https://ethereum.github.io/consensus-specs/">protocol triples that share and caps it at 100%</a>: once a third of all stake has been slashed in the window, every slashed validator loses its entire balance.</p>
+
+  <p>That rule assumes the signer owns the stake. A kernel-level attacker breaks the assumption. If someone made a third of Ethereum's stake sign conflicting votes, the protocol would do exactly what it was built to do: identify the keys, slash them, and burn the stake of operators whose only mistake was running a vulnerable kernel. The attacker never had any stake at risk.</p>
+
+  <p>The chain is exposed at the same line. Ethereum's finality is accountable: two conflicting checkpoints can only both be finalized if at least a third of stake breaks the slashing rules. That tells you whom to punish afterwards. It does not prevent the split, and an attacker holding a third of the keys is enough to make it possible. Recovering from two finalized histories falls to exchanges, bridges and client teams coordinating by hand.</p>
+
+  <p>Ethereum also cannot swap a validator's signing key in place. An operator who learns a key was exposed has to move the stake out through the exit queue, and until that completes, the leaked key can still get the validator slashed. The XRP Ledger takes the opposite approach: <a href="https://xrpl.org/docs/infrastructure/configuration/server-modes/run-rippled-as-a-validator">its docs tell operators</a> not to store the master key on the validator at all. The server runs on a token generated from that key, which the operator can reissue from the offline copy.</p>
+
+  <p>Real-world losses already show how attackers operate. In March 2022, attackers obtained five of the nine validator keys securing the Ronin bridge and withdrew about 173,600 ETH and 25.5 million USDC, then worth over $600 million. In February 2025, Bybit lost about $1.5 billion in an attack the FBI attributes to North Korea. No signing key was stolen and no signature scheme was broken. According to Safe, a compromised developer machine put a disguised malicious transaction in front of Bybit's signers, and they approved it.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="410" viewBox="0 0 920 410">
+<rect x="1" y="1" width="918" height="408" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">ECONOMIC MECHANICS &amp; PRECEDENT</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">Stolen keys invert slashing, and history proves keys beat math</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">Ethereum&apos;s correlated penalty curve (left) vs. largest validator &amp; signer compromises to date (right)</text>
+<rect x="36" y="108" width="434" height="246" rx="5" fill="#ffffff" stroke="#e3ddd3" stroke-width="1"/>
+<text x="54" y="132" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">ETHEREUM CORRELATED SLASHING PENALTY</text>
+<text x="54" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#6e6a62">Penalty = 3 &times; (% stake slashed in 36-day window), capped at 100%</text>
+<line x1="92" y1="304.0" x2="434" y2="304.0" stroke="#e7e3da" stroke-width="1"/>
+<text x="84" y="307.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="end">0%</text>
+<line x1="92" y1="241.0" x2="434" y2="241.0" stroke="#e7e3da" stroke-width="1"/>
+<text x="84" y="244.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="end">50%</text>
+<line x1="92" y1="178.0" x2="434" y2="178.0" stroke="#e7e3da" stroke-width="1"/>
+<text x="84" y="181.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="end">100%</text>
+<line x1="92.0" y1="304" x2="92.0" y2="308" stroke="#b8b2a6" stroke-width="1"/>
+<text x="92.0" y="321" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="400" fill="#706b62" text-anchor="middle">0%</text>
+<line x1="206.0" y1="304" x2="206.0" y2="308" stroke="#b8b2a6" stroke-width="1"/>
+<text x="206.0" y="321" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="400" fill="#706b62" text-anchor="middle">16⅔%</text>
+<line x1="320.0" y1="304" x2="320.0" y2="308" stroke="#b8b2a6" stroke-width="1"/>
+<text x="320.0" y="321" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#a62b2b" text-anchor="middle">33⅓%</text>
+<line x1="434.0" y1="304" x2="434.0" y2="308" stroke="#b8b2a6" stroke-width="1"/>
+<text x="434.0" y="321" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="400" fill="#706b62" text-anchor="middle">50%</text>
+<text x="263.0" y="338" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52" text-anchor="middle">Share of total stake slashed in same 36-day window</text>
+<line x1="320.0" y1="178.0" x2="320.0" y2="304" stroke="#a62b2b" stroke-width="1.3" stroke-dasharray="3,3"/>
+<polygon points="92.0,304.0 320.0,178.0 434.0,178.0 434.0,304.0" fill="#a62b2b" fill-opacity="0.10"/>
+<polyline points="92.0,304.0 320.0,178.0 434.0,178.0" fill="none" stroke="#a62b2b" stroke-width="2.6"/>
+<circle cx="320.0" cy="178.0" r="4.2" fill="#a62b2b" stroke="#ffffff" stroke-width="1.5"/>
+<text x="330.0" y="200.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#a62b2b" text-anchor="start">100% burned</text>
+<text x="330.0" y="214.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#6e6a62" text-anchor="start">(attacker risks $0)</text>
+<rect x="488" y="108" width="396" height="246" rx="5" fill="#ffffff" stroke="#e3ddd3" stroke-width="1"/>
+<text x="506" y="132" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">LARGEST SIGNER &amp; KEY COMPROMISES</text>
+<text x="506" y="148" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#6e6a62">Targeted machine takeovers — zero elliptic curves broken</text>
+<text x="506" y="182" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">Bybit (Feb 2025)</text>
+<text x="866" y="182" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="800" fill="#a62b2b" text-anchor="end">~$1.5B</text>
+<rect x="506" y="190" width="360" height="20" rx="2" fill="#a62b2b"/>
+<text x="506" y="224" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52">Compromised Safe developer machine tricked signers; no key stolen</text>
+<text x="506" y="256" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">Ronin Bridge (Mar 2022)</text>
+<text x="866" y="256" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="800" fill="#242422" text-anchor="end">&gt;$600M</text>
+<rect x="506" y="264" width="144.0" height="20" rx="2" fill="#242422"/>
+<text x="506" y="298" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52">5 of 9 validator keys obtained (173,600 ETH + 25.5M USDC)</text>
+<line x1="506" y1="314" x2="866" y2="314" stroke="#ece8df" stroke-width="1"/>
+<text x="506" y="333" font-family="'Consolas', 'Courier New', monospace" font-size="10.2" font-weight="700" fill="#a62b2b">CURVES BROKEN: 0  ·  TARGETS NEEDED: 1 ORG EACH</text>
+<text x="506" y="347" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#6e6a62">A remote kernel RCE scales that across every reachable validator at once.</text>
+<text x="36" y="381" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1c1b18">Slashing assumes the malicious signer owns the stake. Kernel access breaks that economic guarantee.</text>
+<text x="36" y="397" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#7a756c">Sources: Ethereum consensus specifications; FBI / Safe postmortem (Feb 2025); Ronin Network postmortem (Mar 2022).</text>
+</svg>
+    <figcaption>Figure 3. Left: Ethereum's correlated slashing reaches 100% burn at one-third stake, punishing compromised operators while attackers risk nothing. Right: The largest signer and key compromises to date broke zero cryptographic curves.</figcaption>
+  </figure>
+
+  <p>Both Ronin and Bybit were targeted operations against one organization. A remote kernel bug removes that per-target cost: every reachable host running the vulnerable kernel is exposed at once, whoever operates it, whichever client it runs, and whichever signature algorithm that client uses.</p>
+
+  <h2>Where client diversity helps, and where it stops</h2>
+
+  <p>Ethereum has a clear example of client diversity doing its job. A year ago, on 4 December 2025, a resource-exhaustion bug hit Prysm following the Fusaka upgrade. Over 42 epochs, 248 of 1,344 slots were missed (an 18.5% miss rate), and network participation dipped to roughly 75%, yet finality held. The official postmortem credits client diversity: the other implementations kept working.</p>
+
+  <p>That protection lives above the operating system. Below it, the picture changes. Linux runs roughly 95% to 96% of synced Ethereum execution nodes on <a href="https://ethernodes.org/">ethernodes</a>, and over 99% of the consensus nodes that report an OS on <a href="https://migalabs.io/">Miga Labs</a>. Those are node counts, not stake, but operators report the same thing. In <a href="https://ethstaker.org/staking-landscape-analysis-2026">EthStaker's 2026 survey</a> (March to May), 308 of the 375 own-capital mainnet stakers who answered the OS question chose Linux. Add DAppNode (49) and Avado (7), both Debian-based Linux appliances, and it is 364 of 375, or 97.1%.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="442" viewBox="0 0 920 442">
+<rect x="1" y="1" width="918" height="440" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">MEASURED SURVEY RESPONSES · 2026</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">Linux dominates this surveyed group</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">375 nonblank OS responses from own-capital Ethereum mainnet operators</text>
+<text x="868" y="114" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#706b62" text-anchor="end">Count</text>
+<line x1="236.0" y1="124" x2="236.0" y2="330" stroke="#cfc9be" stroke-width="1"/>
+<text x="236.0" y="348" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62" text-anchor="middle">0%</text>
+<line x1="378.5" y1="124" x2="378.5" y2="330" stroke="#e4dfd5" stroke-width="1"/>
+<text x="378.5" y="348" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62" text-anchor="middle">25%</text>
+<line x1="521.0" y1="124" x2="521.0" y2="330" stroke="#e4dfd5" stroke-width="1"/>
+<text x="521.0" y="348" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62" text-anchor="middle">50%</text>
+<line x1="663.5" y1="124" x2="663.5" y2="330" stroke="#e4dfd5" stroke-width="1"/>
+<text x="663.5" y="348" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62" text-anchor="middle">75%</text>
+<line x1="806.0" y1="124" x2="806.0" y2="330" stroke="#e4dfd5" stroke-width="1"/>
+<text x="806.0" y="348" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62" text-anchor="middle">100%</text>
+<text x="521.0" y="366" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#5e5a52" text-anchor="middle">Share of nonblank OS responses</text>
+<text x="222" y="146" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#2c2b28" text-anchor="end">Linux (includes Ubuntu)</text>
+<rect x="236" y="132" width="468.0" height="20" rx="1.5" fill="#a62b2b"/>
+<text x="712.0" y="146.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">82.1%</text>
+<text x="868" y="146.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e5a52" text-anchor="end">308</text>
+<text x="222" y="180" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#2c2b28" text-anchor="end">DAppNode (Debian)</text>
+<rect x="236" y="166" width="74.7" height="20" rx="1.5" fill="#242422"/>
+<text x="318.7" y="180.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">13.1%</text>
+<text x="868" y="180.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e5a52" text-anchor="end">49</text>
+<text x="222" y="214" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#2c2b28" text-anchor="end">Avado (Debian)</text>
+<rect x="236" y="200" width="10.8" height="20" rx="1.5" fill="#242422"/>
+<text x="254.8" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">1.9%</text>
+<text x="868" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e5a52" text-anchor="end">7</text>
+<text x="222" y="248" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#2c2b28" text-anchor="end">Other</text>
+<rect x="236" y="234" width="9.1" height="20" rx="1.5" fill="#6e6a62"/>
+<text x="253.1" y="248.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">1.6%</text>
+<text x="868" y="248.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e5a52" text-anchor="end">6</text>
+<text x="222" y="282" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#2c2b28" text-anchor="end">Windows</text>
+<rect x="236" y="268" width="6.3" height="20" rx="1.5" fill="#6e6a62"/>
+<text x="250.3" y="282.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">1.1%</text>
+<text x="868" y="282.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e5a52" text-anchor="end">4</text>
+<text x="222" y="316" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#2c2b28" text-anchor="end">macOS</text>
+<rect x="236" y="302" width="2.5" height="20" rx="1.5" fill="#6e6a62"/>
+<text x="246.5" y="316.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18">0.3%</text>
+<text x="868" y="316.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e5a52" text-anchor="end">1</text>
+<line x1="36" y1="382" x2="884" y2="382" stroke="#e2ddd3" stroke-width="1"/>
+<text x="36" y="402" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">Linux + Debian-based appliances (DAppNode &amp; Avado): 364 of 375 responses (97.1%).</text>
+<text x="36" y="419" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52">Self-selected operator survey; not stake-weighted. Appliance labels are preserved as reported.</text>
+<text x="36" y="434" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#7a756c">Source: ethstaker.org/staking-landscape-analysis-2026 (March–May 2026) · 7 of 382 eligible respondents left OS blank.</text>
+</svg>
+    <figcaption>Figure 4. EthStaker survey, March&ndash;May 2026, categories as reported. Self-selected and not stake-weighted.</figcaption>
+  </figure>
+
+  <p>Start with the mildest layer, the off switch. Picture a network whose stake is split evenly across three independent consensus clients, and a kernel flaw that takes out machines holding 15 percentage points of total stake in each group. Every client still has working validators. The network has lost 45% of its stake, and the remaining 55% cannot reach the two-thirds needed to finalize. Blocks may continue, but finality stops, and anything waiting for finalized settlement (exchange deposits, bridges, rollup withdrawals) waits with it.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="424" viewBox="0 0 920 424">
+<rect x="1" y="1" width="918" height="422" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">ILLUSTRATIVE SCENARIO · NOT DEPLOYMENT OR EXPOSURE DATA</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">One shared flaw can cross client boundaries</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">Three independent consensus clients, each carrying 33⅓% of total active effective stake</text>
+<text x="138" y="130" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2c2b28" text-anchor="end">Client A</text>
+<rect x="152" y="114" width="216.0" height="24" fill="#a62b2b"/>
+<text x="260.0" y="130" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">15 pp affected</text>
+<rect x="368.0" y="114" width="264.0" height="24" fill="#232320"/>
+<text x="500.0" y="130" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#eceae3" text-anchor="middle">18⅓ pp remain</text>
+<text x="138" y="166" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2c2b28" text-anchor="end">Client B</text>
+<rect x="152" y="150" width="216.0" height="24" fill="#a62b2b"/>
+<text x="260.0" y="166" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">15 pp affected</text>
+<rect x="368.0" y="150" width="264.0" height="24" fill="#232320"/>
+<text x="500.0" y="166" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#eceae3" text-anchor="middle">18⅓ pp remain</text>
+<text x="138" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2c2b28" text-anchor="end">Client C</text>
+<rect x="152" y="186" width="216.0" height="24" fill="#a62b2b"/>
+<text x="260.0" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">15 pp affected</text>
+<rect x="368.0" y="186" width="264.0" height="24" fill="#232320"/>
+<text x="500.0" y="202" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#eceae3" text-anchor="middle">18⅓ pp remain</text>
+<text x="760" y="156" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="38" font-weight="800" fill="#a62b2b" text-anchor="middle">45%</text>
+<text x="760" y="177" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#5e5a52" text-anchor="middle">unavailable</text>
+<text x="760" y="195" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#7a756c" text-anchor="middle">15 pp × 3 clients</text>
+<text x="152" y="232" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#78736a">pp = percentage points of total network stake</text>
+<line x1="36" y1="246" x2="884" y2="246" stroke="#e2ddd3" stroke-width="1"/>
+<text x="138" y="297" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1c1b18" text-anchor="end">Combined</text>
+<text x="138" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1c1b18" text-anchor="end">network</text>
+<rect x="152" y="286" width="385.0" height="28" fill="#232320"/>
+<text x="344.5" y="304.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">55% remaining</text>
+<rect x="537.0" y="286" width="315.0" height="28" fill="#a62b2b"/>
+<text x="694.5" y="304.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">45% unavailable</text>
+<line x1="618.7" y1="274" x2="618.7" y2="324" stroke="#1c1b18" stroke-width="1.8" stroke-dasharray="4,3"/>
+<text x="618.7" y="268" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18" text-anchor="middle">≥66⅔% required</text>
+<text x="152" y="332" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62">0%</text>
+<text x="852.0" y="332" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#706b62" text-anchor="end">100%</text>
+<text x="36" y="372" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">55% remaining voting weight is insufficient for fresh finality.</text>
+<text x="36" y="389" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52">This example assumes unavailability. Thresholds use active effective stake, not node counts.</text>
+<text x="36" y="407" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#7a756c">Rule: Ethereum consensus specifications (ethereum.github.io/consensus-specs) · scenario values are illustrative.</text>
+</svg>
+    <figcaption>Figure 5. Illustrative shares, not observed deployment data.</figcaption>
+  </figure>
+
+  <p>Language diversity did matter for CVE-2026-98432, just not the way anyone planned. Go programs compiled with Go 1.24 or later open MPTCP listeners by default wherever the kernel allows it (<a href="https://pkg.go.dev/net">Go docs</a>), unless explicitly disabled via <code>GODEBUG=multipathtcp=0</code>. Geth, Erigon, Prysm, the SSV node and Obol's Charon are written in Go, so builds compiled on Go 1.24+ without that override sit on the one exploit path anyone has demonstrated. The Rust, Java, .NET and Nim clients do not. On Ethereum that is roughly half of node hosts, not all of them. Networks that run on a single Go client, such as the Cosmos Hub and Avalanche, get no such split, and BNB Chain's main client, <code>bsc</code>, is Go as well.</p>
+
+  <h2>Five networks: where a kernel bug becomes a consensus event</h2>
+
+  <p>Each network has two lines worth knowing: how much consensus weight it can lose before it degrades or stops, and how much an attacker has to control before its safety guarantees fail. Those thresholds sit directly on top of how concentrated each network's operating system layer is.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="446" viewBox="0 0 920 446">
+<rect x="1" y="1" width="918" height="444" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">CROSS-NETWORK EXPOSURE · CORRELATED DOWNTIME THRESHOLDS</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">How much outage breaks each chain, and what OS runs it</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">Share of consensus weight that must go offline to degrade or halt finality, paired with production OS exposure</text>
+<text x="36" y="118" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#706b62" letter-spacing="0.8">NETWORK</text>
+<text x="180" y="118" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#706b62" letter-spacing="0.8">OFFLINE SHARE TO DEGRADE / HALT (0–50% SCALE)</text>
+<text x="588" y="118" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#706b62" letter-spacing="0.8">PRODUCTION OS &amp; CONCENTRATION</text>
+<line x1="36" y1="126" x2="884" y2="126" stroke="#d5cfc4" stroke-width="1"/>
+<line x1="180.0" y1="134" x2="180.0" y2="374" stroke="#e4dfd5" stroke-width="1"/>
+<text x="180.0" y="390" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="middle">0%</text>
+<line x1="292.0" y1="134" x2="292.0" y2="374" stroke="#e4dfd5" stroke-width="1"/>
+<text x="292.0" y="390" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="middle">20%</text>
+<line x1="366.6" y1="134" x2="366.6" y2="374" stroke="#e4dfd5" stroke-width="1"/>
+<text x="366.6" y="390" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="middle">33⅓%</text>
+<line x1="404.0" y1="134" x2="404.0" y2="374" stroke="#e4dfd5" stroke-width="1"/>
+<text x="404.0" y="390" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="middle">40%</text>
+<line x1="460.0" y1="134" x2="460.0" y2="374" stroke="#e4dfd5" stroke-width="1"/>
+<text x="460.0" y="390" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#706b62" text-anchor="middle">50%</text>
+<text x="36" y="155" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1b18">XRP Ledger</text>
+<text x="36" y="170" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#706b62">dUNL (35 vals)</text>
+<rect x="180" y="146" width="112.0" height="22" rx="2" fill="#a62b2b"/>
+<text x="300.0" y="161" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#a62b2b">>20% halts (8 of 35)</text>
+<text x="588" y="155" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">Linux (xrpld)</text>
+<text x="588" y="170" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#5e5a52">80% quorum required to validate</text>
+<line x1="36" y1="180" x2="884" y2="180" stroke="#ece8df" stroke-width="1"/>
+<text x="36" y="201" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1b18">Solana</text>
+<text x="36" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#706b62">Alpenglow</text>
+<rect x="180" y="192" width="224.0" height="22" rx="2" fill="#e5b8b8"/>
+<rect x="180" y="192" width="112.0" height="22" rx="2" fill="#a62b2b"/>
+<text x="236.0" y="207" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">&gt;20% fast</text>
+<text x="348.0" y="207" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#7c1d1d" text-anchor="middle">&gt;40% halt</text>
+<text x="588" y="201" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">100% Linux (Ubuntu 24.04)</text>
+<text x="588" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#5e5a52">PQC target: Mar / End 2027</text>
+<line x1="36" y1="226" x2="884" y2="226" stroke="#ece8df" stroke-width="1"/>
+<text x="36" y="247" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1b18">Hyperliquid</text>
+<text x="36" y="262" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#706b62">HyperBFT (27)</text>
+<rect x="180" y="238" width="186.6" height="22" rx="2" fill="#a62b2b"/>
+<text x="374.6" y="253" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#a62b2b">≥33⅓% halts L1</text>
+<text x="588" y="247" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">100% Ubuntu 24.04 only</text>
+<text x="588" y="262" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#5e5a52">5 Foundation vals ≈ 47.5% stake</text>
+<line x1="36" y1="272" x2="884" y2="272" stroke="#ece8df" stroke-width="1"/>
+<text x="36" y="293" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1b18">Ethereum</text>
+<text x="36" y="308" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#706b62">Gasper PoS</text>
+<rect x="180" y="284" width="186.6" height="22" rx="2" fill="#a62b2b"/>
+<text x="374.6" y="299" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#a62b2b">>33⅓% stalls finality</text>
+<text x="588" y="293" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">~95–97% Linux</text>
+<text x="588" y="308" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#5e5a52">PQC goal: End 2027 (pqai27)</text>
+<line x1="36" y1="318" x2="884" y2="318" stroke="#ece8df" stroke-width="1"/>
+<text x="36" y="339" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1b18">Bitcoin</text>
+<text x="36" y="354" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#706b62">Nakamoto PoW</text>
+<rect x="180" y="330" width="280.0" height="22" rx="2" fill="#ece8df" stroke="#d5cfc4" stroke-dasharray="4,3"/>
+<text x="320.0" y="345" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#5e5a52" text-anchor="middle">No halt (blocks slow)</text>
+<text x="588" y="339" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">~90% clearnet Linux</text>
+<text x="588" y="354" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.2" fill="#5e5a52">Top 2 pools ≈ 48% · Top 5 ≈ 78–81%</text>
+<text x="36" y="416" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="700" fill="#1c1b18">Crash-fault thresholds only (malicious-key safety bounds differ: e.g., 20% on Alpenglow, 33⅓% on Ethereum &amp; HyperBFT, 80% on XRPL).</text>
+<text x="36" y="433" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#7a756c">Sources: Protocol specifications; ethernodes / Miga Labs / EthStaker (2026); Hyperliquid validator API; mempool.space (Dec 2026).</text>
+</svg>
+    <figcaption>Figure 6. Correlated crash-fault thresholds across five major networks alongside production operating system exposure and 2027 post-quantum targets.</figcaption>
+  </figure>
+
+  <p><strong>Bitcoin's recovery runs on blocks, not the calendar.</strong> Bitcoin Core supports Linux, macOS and Windows, making Bitcoin the most OS-diverse network anyone has measured. Even so, Linux ran 89.9% of the clearnet nodes a July 2026 scan could fingerprint. The exposure cuts both ways: earlier this year, <a href="https://bitcoincore.org/en/security-advisories/">Bitcoin Core patched CVE-2026-117350</a>, an out-of-memory crash discovered by automated LLM security tooling, that hit Windows, macOS and BSD nodes while leaving Linux unaffected. No single operating system is safe on its own. Node counts say little about mining, though, and mining is where Bitcoin's kernel exposure really sits: pool servers, block-template infrastructure and the embedded Linux on ASIC control boards. That layer is concentrated. Entering December, the two largest pools (Foundry USA and AntPool) found roughly 48% of blocks, and the top five around 78% to 81%.</p>
+
+  <p>At unchanged difficulty, losing 90% of effective hashrate stretches the expected block interval from ten minutes to 100, and because difficulty only adjusts every <a href="https://developer.bitcoin.org/devguide/block_chain.html">2,016 blocks</a>, slow blocks delay their own correction. Bitcoin has no votes to forge and no stake to slash, so its attack line is hashrate. A pool's servers decide what its miners work on, and whoever directs a majority of the hashrate still running can rewrite recent blocks.</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" height="412" viewBox="0 0 920 412">
+<rect x="1" y="1" width="918" height="410" rx="8" fill="#f6f4ee" stroke="#dcd7cd" stroke-width="1.5"/>
+<text x="36" y="34" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#a62b2b" letter-spacing="1.3">ILLUSTRATIVE SCENARIO · NOT DEPLOYMENT OR EXPOSURE DATA</text>
+<text x="36" y="64" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22.5" font-weight="700" fill="#1c1b18" letter-spacing="-0.2">Lost hashrate stretches Bitcoin&apos;s block interval</text>
+<text x="36" y="86" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5e5a52">Expected time between blocks at unchanged difficulty, from a 10-minute baseline</text>
+<line x1="104" y1="294.0" x2="844" y2="294.0" stroke="#c8c2b6" stroke-width="1"/>
+<text x="92" y="298.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="end">0</text>
+<line x1="104" y1="250.5" x2="844" y2="250.5" stroke="#e4dfd5" stroke-width="1"/>
+<text x="92" y="254.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="end">25</text>
+<line x1="104" y1="207.0" x2="844" y2="207.0" stroke="#e4dfd5" stroke-width="1"/>
+<text x="92" y="211.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="end">50</text>
+<line x1="104" y1="163.5" x2="844" y2="163.5" stroke="#e4dfd5" stroke-width="1"/>
+<text x="92" y="167.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="end">75</text>
+<line x1="104" y1="120.0" x2="844" y2="120.0" stroke="#e4dfd5" stroke-width="1"/>
+<text x="92" y="124.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="end">100</text>
+<text x="46" y="207.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#5e5a52" text-anchor="middle" transform="rotate(-90 46 207.0)">Expected minutes per block</text>
+<line x1="104.0" y1="294" x2="104.0" y2="299" stroke="#b8b2a6" stroke-width="1"/>
+<text x="104.0" y="314" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="middle">0%</text>
+<line x1="309.6" y1="294" x2="309.6" y2="299" stroke="#b8b2a6" stroke-width="1"/>
+<text x="309.6" y="314" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="middle">25%</text>
+<line x1="515.1" y1="294" x2="515.1" y2="299" stroke="#b8b2a6" stroke-width="1"/>
+<text x="515.1" y="314" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="middle">50%</text>
+<line x1="720.7" y1="294" x2="720.7" y2="299" stroke="#b8b2a6" stroke-width="1"/>
+<text x="720.7" y="314" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="middle">75%</text>
+<line x1="844.0" y1="294" x2="844.0" y2="299" stroke="#b8b2a6" stroke-width="1"/>
+<text x="844.0" y="314" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" fill="#706b62" text-anchor="middle">90%</text>
+<text x="474.0" y="332" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#5e5a52" text-anchor="middle">Effective hashrate lost</text>
+<polyline points="104.00,276.60 108.11,276.51 112.22,276.42 116.33,276.34 120.44,276.24 124.56,276.15 128.67,276.06 132.78,275.97 136.89,275.88 141.00,275.78 145.11,275.68 149.22,275.59 153.33,275.49 157.44,275.39 161.56,275.29 165.67,275.19 169.78,275.09 173.89,274.98 178.00,274.88 182.11,274.77 186.22,274.67 190.33,274.56 194.44,274.45 198.56,274.34 202.67,274.23 206.78,274.11 210.89,274.00 215.00,273.88 219.11,273.77 223.22,273.65 227.33,273.53 231.44,273.41 235.56,273.29 239.67,273.16 243.78,273.04 247.89,272.91 252.00,272.78 256.11,272.65 260.22,272.52 264.33,272.39 268.44,272.25 272.56,272.11 276.67,271.97 280.78,271.83 284.89,271.69 289.00,271.55 293.11,271.40 297.22,271.25 301.33,271.11 305.44,270.95 309.56,270.80 313.67,270.64 317.78,270.49 321.89,270.33 326.00,270.16 330.11,270.00 334.22,269.83 338.33,269.66 342.44,269.49 346.56,269.32 350.67,269.14 354.78,268.96 358.89,268.78 363.00,268.60 367.11,268.41 371.22,268.22 375.33,268.03 379.44,267.83 383.56,267.64 387.67,267.44 391.78,267.23 395.89,267.02 400.00,266.81 404.11,266.60 408.22,266.38 412.33,266.16 416.44,265.94 420.56,265.71 424.67,265.48 428.78,265.24 432.89,265.00 437.00,264.76 441.11,264.51 445.22,264.26 449.33,264.00 453.44,263.74 457.56,263.47 461.67,263.20 465.78,262.93 469.89,262.65 474.00,262.36 478.11,262.07 482.22,261.78 486.33,261.48 490.44,261.17 494.56,260.86 498.67,260.54 502.78,260.21 506.89,259.88 511.00,259.54 515.11,259.20 519.22,258.85 523.33,258.49 527.44,258.12 531.56,257.75 535.67,257.37 539.78,256.98 543.89,256.58 548.00,256.17 552.11,255.76 556.22,255.33 560.33,254.90 564.44,254.45 568.56,254.00 572.67,253.53 576.78,253.06 580.89,252.57 585.00,252.07 589.11,251.56 593.22,251.04 597.33,250.50 601.44,249.95 605.56,249.38 609.67,248.81 613.78,248.21 617.89,247.60 622.00,246.97 626.11,246.33 630.22,245.67 634.33,244.99 638.44,244.29 642.56,243.57 646.67,242.82 650.78,242.06 654.89,241.27 659.00,240.46 663.11,239.62 667.22,238.76 671.33,237.87 675.44,236.95 679.56,236.00 683.67,235.02 687.78,234.00 691.89,232.95 696.00,231.86 700.11,230.73 704.22,229.56 708.33,228.34 712.44,227.08 716.56,225.76 720.67,224.40 724.78,222.98 728.89,221.50 733.00,219.96 737.11,218.35 741.22,216.67 745.33,214.91 749.44,213.07 753.56,211.14 757.67,209.12 761.78,207.00 765.89,204.77 770.00,202.42 774.11,199.95 778.22,197.33 782.33,194.57 786.44,191.65 790.56,188.55 794.67,185.25 798.78,181.74 802.89,178.00 807.00,174.00 811.11,169.71 815.22,165.11 819.33,160.15 823.44,154.80 827.56,149.00 831.67,142.70 835.78,135.82 839.89,128.29 844.00,120.00" fill="none" stroke="#a62b2b" stroke-width="2.6" stroke-linecap="round"/>
+<text x="122" y="133.9" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.8" fill="#5e5a52">Expected minutes = 10 ÷ (1 − loss fraction)</text>
+<circle cx="104.0" cy="276.6" r="4.2" fill="#a62b2b" stroke="#f6f4ee" stroke-width="1.5"/>
+<text x="118.0" y="264.6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18" text-anchor="start">10 min</text>
+<circle cx="309.6" cy="270.8" r="4.2" fill="#a62b2b" stroke="#f6f4ee" stroke-width="1.5"/>
+<text x="309.6" y="257.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18" text-anchor="middle">13.3 min</text>
+<circle cx="515.1" cy="259.2" r="4.2" fill="#a62b2b" stroke="#f6f4ee" stroke-width="1.5"/>
+<text x="515.1" y="246.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18" text-anchor="middle">20 min</text>
+<circle cx="720.7" cy="224.4" r="4.2" fill="#a62b2b" stroke="#f6f4ee" stroke-width="1.5"/>
+<text x="708.7" y="212.4" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18" text-anchor="end">40 min</text>
+<circle cx="844.0" cy="120.0" r="4.2" fill="#a62b2b" stroke="#f6f4ee" stroke-width="1.5"/>
+<text x="832.0" y="114.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1c1b18" text-anchor="end">100 min</text>
+<text x="36" y="362" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1c1b18">Fixed difficulty; remaining hashrate stays constant. Expected values, not observations.</text>
+<text x="36" y="379" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#5e5a52">Difficulty adjusts every 2,016 blocks; it does not reset simply because two weeks pass.</text>
+<text x="36" y="397" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#7a756c">Sources: developer.bitcoin.org/devguide/block_chain.html · Bitcoin Core chain parameters · inverse-hashrate calculation.</text>
+</svg>
+    <figcaption>Figure 7. Expected interval = 10 minutes &divide; remaining hashrate fraction, at fixed difficulty. Averages, not a forecast.</figcaption>
+  </figure>
+
+  <p><strong>Solana can lose its fast path before it loses finality.</strong> Alpenglow (phase one, Votor) went live on 21 October at epoch 1064, cutting finality toward roughly 150 milliseconds. Its fast path needs 80% of stake, and the second round needs 60%. More than 20% offline rules out the fast path; more than 40% stops new certificates. That 40% is crash tolerance. Against stake that is actively lying, Alpenglow's safety bound is 20%. Firedancer is a genuinely independent C implementation alongside the Rust-based Agave family (including Jito variants), which still holds roughly three-quarters to four-fifths of stake as full Firedancer grows and the Frankendancer hybrid winds down. Both run on Linux, and Anza builds and runs Agave on Ubuntu 24.04, the same LTS release that waited 26 days for Canonical's CVE-2026-98432 patch. Shared infrastructure has already come close to the line: in August, a routing failure at one hosting provider, TeraSwitch, took 28.83% of stake offline for about 33 minutes. Under Alpenglow, an outage that size leaves certificates running, but immediately knocks out the 80% fast path. On 3 December, Solana set its ambitious 31 March 2027 target for post-quantum asset security, followed by Quantumglow consensus by year-end. Neither upgrade changes the fact that every Solana validator runs Linux.</p>
+
+  <p><strong>For XRP Ledger, the trusted list matters more than the node count.</strong> Each server validates against its own trusted validator list (UNL) and needs 80% of it to fully validate a ledger. On the default list of 35, that means 8 simultaneous failures stop validation while every other server stays online. The design is lopsided on purpose: getting an invalid transaction approved takes 80% of a server's trusted validators acting together, while about 20% misbehaving stops consensus. A kernel attacker could stall the ledger long before corrupting it. The reference server, <code>xrpld</code> (formerly <code>rippled</code>), is supported for production on Linux.</p>
+
+  <p><strong>Hyperliquid ties trading and contract execution to the same consensus.</strong> HyperCore and HyperEVM both run on HyperBFT, which needs more than two-thirds of stake across its 27 active validators. If one-third becomes unavailable, trading and contract execution can stop together, and jailing the missing validators needs the same quorum that was lost. HyperBFT is a variant of HotStuff, and HotStuff-style protocols assume less than a third of voting power is malicious, so both lines sit at one-third. The concentration is unusually tight: five validators run by the Hyper Foundation control nearly half of all staked HYPE (roughly 47.5%), meaning just the three largest are enough to cross the one-third halt line on their own. The <a href="https://github.com/hyperliquid-dex/node">official node distribution</a> is a single closed binary (<code>hl-node</code>) that supports only Ubuntu 24.04, the release Canonical did not patch until 10 November. None of that proves every validator runs an identical kernel. It does mean very few machines stand between one kernel bug and a halt.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Network</th>
+          <th>Consensus weight that matters</th>
+          <th>Immediate effect of correlated downtime</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ethereum</td>
+          <td>Active effective stake</td>
+          <td>More than one-third unavailable can stop fresh finality; blocks may continue.</td>
+        </tr>
+        <tr>
+          <td>Bitcoin</td>
+          <td>Effective hashrate</td>
+          <td>Fewer hashes mean slower expected blocks at unchanged difficulty.</td>
+        </tr>
+        <tr>
+          <td>Solana (Alpenglow)</td>
+          <td>Voting stake</td>
+          <td>More than 20% unavailable rules out the 80% fast path; more than 40% prevents new 60% certificates.</td>
+        </tr>
+        <tr>
+          <td>XRP Ledger</td>
+          <td>Each server's effective UNL</td>
+          <td>Below its 80% quorum, a server cannot fully validate new ledgers.</td>
+        </tr>
+        <tr>
+          <td>Hyperliquid</td>
+          <td>Consensus stake</td>
+          <td>At least one-third unavailable leaves no quorum greater than two-thirds.</td>
+        </tr>
+      </tbody>
+    </table>
+    <figcaption>Table 1. Immediate effects of correlated downtime, with unchanged voting denominators. Not malicious-fault tolerances or a security ranking.</figcaption>
+  </div>
+
+  <h2>What needs to happen before 2027</h2>
+
+  <p>While core protocol teams spend 2027 engineering post-quantum signatures, networks and node operators are missing something far more basic: a map from consensus weight to running kernels, vendor patch cycles, reachable services and signing dependencies. No network publishes one. Without it, an OS support page, a client market-share chart, or a post-quantum roadmap cannot tell you how much of a chain one kernel exploit could reach, or how many keys it could expose.</p>
+
+  <p>Build that map, then act on it:</p>
+
+  <ul>
+    <li><strong>Patch, reboot, then check.</strong> A downloaded kernel protects nothing until it is running. AWS calls an update plus a reboot the only complete remediation. Your distribution sets your exposure window: Debian hosts had fixed kernels within 48 hours (16 and 17 October), RHEL shipped on 1 November, and Ubuntu LTS hosts waited until 10 November, nearly four weeks after CVE publication and two weeks after Anthropic went public with its remote-root demo.</li>
+    <li><strong>Stagger maintenance.</strong> A reboot is an outage. Restarting more than a network's halt threshold at once halts it.</li>
+    <li><strong>Shrink the surface while you wait.</strong> Dropping inbound IPv4 TCP packets that carry IP options (<code>ip protocol tcp ip hdrlength &gt; 5 counter drop</code>) and disabling MPTCP (<code>net.mptcp.enabled=0</code>, or <code>GODEBUG=multipathtcp=0</code> for Go 1.24+ binaries) both help, and both are partial. The kernel MPTCP switch is set per network namespace, so containers need it too.</li>
+    <li><strong>Keep every key that doesn't need to be hot off the validator.</strong> Withdrawal, owner and master keys belong offline. Distributed validator setups split even the signing key across machines, which helps only if those machines don't all run the same unpatched kernel.</li>
+    <li><strong>Treat remote signers as policy, not magic.</strong> A separate signer keeps the key from being copied, and one with its own slashing protection can refuse a conflicting vote. It will still sign anything its rules allow, which is the Bybit lesson, and it runs on a kernel too. Never let an old and a replacement instance sign at the same time.</li>
+    <li><strong>If a host may have been compromised, rebuild it.</strong> A patch doesn't evict an attacker who got in first. Reimage the machine and treat its keys as exposed; on Ethereum, that means exiting those validators.</li>
+  </ul>
+
+  <p class="closing">Post-quantum cryptography is worth building early, precisely because upgrading global ledgers takes years. Future-proofing the math for 2027 does not secure the operating system exposed today. The same AI systems that spooked the market with theoretical lattice papers this week are already turning decade-old kernel flaws into working exploits without a single qubit. Even after quantum-safe signatures ship, a root shell on the validator still signs valid blocks. Client diversity protects a network from its own code, and post-quantum cryptography will eventually protect its math. Neither protects a validator from the kernel underneath it.</p>
+</article>
+</body>
+</html>
