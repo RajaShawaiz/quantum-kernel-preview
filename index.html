@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The quantum panic can wait. The kernel panic cannot.</title>
   <meta name="description" content="Blockchains are upgrading their signatures against a quantum break nobody has demonstrated. The Linux kernel underneath has been breaking for years, and the migration leaves it untouched.">
-  <meta name="date" content="2026-12-04">
+  <meta name="date" content="2026-12-08">
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:image" content="https://rajashawaiz.github.io/quantum-kernel-preview/og-cover.png">
   <meta name="twitter:image" content="https://rajashawaiz.github.io/quantum-kernel-preview/og-cover.png">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="The quantum panic can wait. The kernel panic cannot.">
   <meta property="og:description" content="Blockchains are upgrading their signatures against a break nobody has demonstrated. The layer underneath has been breaking for years, and the migration leaves it untouched.">
-  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:published_time" content="2026-12-08">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The quantum panic can wait. The kernel panic cannot.">
   <meta name="twitter:description" content="New signatures change what the key is, not where it lives.">
@@ -782,7 +782,7 @@ figcaption {
     <p class="eyebrow">
       <span>Infrastructure Security</span>
       <span aria-hidden="true">·</span>
-      <time datetime="2026-12-04">4 December 2026</time>
+      <time datetime="2026-12-08">8 December 2026</time>
       <span aria-hidden="true">·</span>
       <span>9 min read</span>
     </p>
@@ -891,7 +891,7 @@ figcaption {
     <rect x="1664.0" y="270" width="106" height="516" fill="var(--spine-hl, #242830)" stroke="var(--spine-hl-stroke, transparent)" stroke-width="1.5"/>
     <rect x="1664.0" y="298" width="106" height="4" fill="var(--spine-trim, rgba(255,255,255,0.28))"/>
     <text class="spine-name" transform="translate(1717.0, 350) rotate(90)" style="font-size:39px;">hl-node</text>
-    <text class="spine-lang" x="1717.0" y="748" text-anchor="middle" style="font-size:19.5px;">closed</text>
+    <text class="spine-lang" x="1717.0" y="748" text-anchor="middle" style="font-size:19.5px;">binary</text>
   </g>
   <g>
     <rect x="1802.0" y="270" width="106" height="516" fill="#636e7b"/>
@@ -915,7 +915,7 @@ figcaption {
 </figure>
 
 <article>
-<p>This week Ethereum and Solana put dates on post-quantum security. The Ethereum Foundation <a href="https://x.com/ethereumfndn/status/2128199550837948711">said</a> it is "putting its full weight behind helping Ethereum reach PQ security before the end of 2027"; the Solana Foundation <a href="https://solana.com/news/solana-is-going-post-quantum">said</a> core developers are targeting 31 March 2027 for mainnet asset security and year-end for consensus.</p>
+<p>Last week Ethereum and Solana put dates on post-quantum security. The Ethereum Foundation <a href="https://x.com/ethereumfndn/status/2128199550837948711">said</a> it is "putting its full weight behind helping Ethereum reach PQ security before the end of 2027"; the Solana Foundation <a href="https://solana.com/news/solana-is-going-post-quantum">said</a> core developers are targeting 31 March 2027 for mainnet asset security and year-end for consensus.</p>
 
 <p>Washington forced the pace. On 2 December the NSA <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">advised</a> operators of national security systems to "immediately accelerate the transition to post-quantum cryptography", and a joint statement with CISA and the White House cyber office <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">said</a> AI companies had "disclosed discoveries that impact the security of some cryptography currently in use".</p>
 
@@ -995,7 +995,7 @@ figcaption {
 
 <p>Major chains sign with elliptic curves, where a large enough quantum computer could derive private keys from public ones. The White House budget office <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">wrote</a> in June that such a machine "is not yet known to exist" but may arrive "in the coming decade".</p>
 
-<p>This week's alarm came from AI finding new mathematics. Anthropic <a href="https://github.com/anthropics/formal-math/tree/main/lattices">published</a> an asymptotic quantum algorithm (impractical for real-world parameters) targeting the lattice problems behind NIST's ML-KEM and ML-DSA standards; NIST <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">said</a> on 3 December it "remains confident in the security" of both standards. What AI labs told Washington privately is still unpublished.</p>
+<p>Last week's alarm came from AI finding new mathematics. Anthropic <a href="https://github.com/anthropics/formal-math/tree/main/lattices">published</a> an asymptotic quantum algorithm (impractical for real-world parameters) targeting the lattice problems behind NIST's ML-KEM and ML-DSA standards; NIST <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">said</a> on 3 December it "remains confident in the security" of both standards. What AI labs told Washington privately is still unpublished.</p>
 
 <p>The migration is still worth doing. Any public key published on-chain stays exposed for as long as it controls anything, and replacing signature schemes takes years.</p>
 
@@ -1013,7 +1013,7 @@ figcaption {
   <div class="svg-frame">
 <svg class="chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" role="img" aria-labelledby="fig2-title fig2-desc">
   <title id="fig2-title">Timeline of Linux kernel flaws versus post-quantum timetables (2016 to 2030+)</title>
-  <desc id="fig2-desc">A timeline from 2016 to after 2030 divided at 4 December 2026. Left of the line: Dirty COW (2016), SACK Panic (2019), Dirty Pipe (2022), CVE-2024-1086 (2024, used in ransomware) and two remote TCP bugs in October and November 2026, above 32 Linux kernel flaws added to CISA's Known Exploited Vulnerabilities list since November 2021 and zero thefts attributed to a quantum computer. Right of the line: Solana's 31 March 2027 asset security target, end of 2027 targets for Ethereum and Solana consensus, XRP Ledger's 2027 priority with no launch date yet, NIST's post-2030 deprecation date being moved earlier and Bitcoin and Hyperliquid with no mainnet date.</desc>
+  <desc id="fig2-desc">A timeline from 2016 to after 2030 divided at 8 December 2026. Left of the line: Dirty COW (2016), SACK Panic (2019), Dirty Pipe (2022), CVE-2024-1086 (2024, used in ransomware) and two remote TCP bugs in October and November 2026, above 32 Linux kernel flaws added to CISA's Known Exploited Vulnerabilities list since November 2021 and zero thefts attributed to a quantum computer. Right of the line: Solana's 31 March 2027 asset security target, end of 2027 targets for Ethereum and Solana consensus, XRP Ledger's 2027 priority with no launch date yet, NIST's post-2030 deprecation date being moved earlier and Bitcoin and Hyperliquid with no mainnet date.</desc>
   <rect class="bg" width="1600" height="980"/>
 
   <!-- Header -->
@@ -1027,8 +1027,8 @@ figcaption {
   <text class="sec-label" x="108" y="216">ALREADY HAPPENED</text>
   <text class="sec-label" x="1136" y="216">PLANNED</text>
 
-  <!-- 4 DEC 2026 Crimson Divider -->
-  <text class="kicker" x="1117" y="172" text-anchor="middle" style="fill: var(--accent, #a3303a); font-weight: 700;">4 DEC 2026</text>
+  <!-- 8 DEC 2026 Crimson Divider -->
+  <text class="kicker" x="1117" y="172" text-anchor="middle" style="fill: var(--accent, #a3303a); font-weight: 700;">8 DEC 2026</text>
   <line class="divider-red" x1="1117" y1="186" x2="1117" y2="858"/>
 
   <!-- Main Timeline Axis -->
@@ -1148,7 +1148,7 @@ figcaption {
   <text class="footer-txt" x="102" y="928">Everything left of the line happened. Everything right of it is a plan.</text>
 </svg>
   </div>
-  <figcaption>Figure 2. Selected Linux kernel flaws and CISA exploited-list additions since 2016 versus post-quantum timetables.</figcaption>
+  <figcaption>Figure 2. Selected Linux kernel flaws since 2016 and CISA exploited-list additions versus post-quantum timetables.</figcaption>
 </figure>
 
 <h2>The October bug</h2>
@@ -1171,7 +1171,7 @@ figcaption {
   <div class="svg-frame">
 <svg class="chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" role="img" aria-labelledby="fig3-title fig3-desc">
   <title id="fig3-title">CVE-2026-98432 timeline and Linux distribution patch clocks</title>
-  <desc id="fig3-desc">Timeline of CVE-2026-98432 from October to December 2026: fix committed to the Linux networking tree on 5 October, CVE published 15 October, Anthropic reports a root exploit on 27 October, Solana validators alerted on 1 November, another remote TCP bug published 10 November, last checked 4 December. Below, days from publication to a released fixed kernel: Debian 1 to 2 days, Red Hat Enterprise Linux 17 days, Ubuntu LTS 21 to 22 days for update packages plus 4 to 5 days to day-26 formal security notices and underneath Ubuntu LTS, four specialized Ubuntu kernel builds with no released fix listed on Ubuntu's tracker (updated 25 November).</desc>
+  <desc id="fig3-desc">Timeline of CVE-2026-98432 from October to December 2026: fix committed to the Linux networking tree on 5 October, CVE published 15 October, Anthropic reports a root exploit on 27 October, Solana validators alerted on 1 November, another remote TCP bug published 10 November, last checked 8 December. Below, days from publication to a released fixed kernel: Debian 1 to 2 days, Red Hat Enterprise Linux 17 days, Ubuntu LTS 21 to 22 days for update packages plus 4 to 5 days to day-26 formal security notices and underneath Ubuntu LTS, four specialized Ubuntu kernel builds with no released fix listed on Ubuntu's tracker (updated 25 November).</desc>
   <rect class="bg" width="1600" height="980"/>
 
   <!-- Header -->
@@ -1181,51 +1181,51 @@ figcaption {
   <!-- Main Timeline Axis -->
   <line class="axis-line" x1="78" y1="432" x2="1522" y2="432"/>
 
-  <!-- Month Ticks -->
+  <!-- Month Ticks (21.0 px/day exact scale: 1 Oct=79, 1 Nov=730, 1 Dec=1360, 8 Dec=1507) -->
   <line class="axis-line" x1="79" y1="432" x2="79" y2="444"/><text class="axis-lbl" x="85" y="460">OCT</text>
-  <line class="axis-line" x1="755" y1="432" x2="755" y2="444"/><text class="axis-lbl" x="774" y="460">NOV</text>
-  <line class="axis-line" x1="1409" y1="432" x2="1409" y2="444"/><text class="axis-lbl" x="1417" y="460">DEC</text>
+  <line class="axis-line" x1="730" y1="432" x2="730" y2="444"/><text class="axis-lbl" x="748" y="460">NOV</text>
+  <line class="axis-line" x1="1360" y1="432" x2="1360" y2="444"/><text class="axis-lbl" x="1368" y="460">DEC</text>
 
-  <!-- Day 0 (15 Oct) vertical crimson guide -->
-  <line class="divider-red" x1="384" y1="196" x2="384" y2="432"/>
-  <line class="divider-red-dash" x1="384" y1="440" x2="384" y2="854"/>
+  <!-- Day 0 (15 Oct = x=373) vertical crimson guide -->
+  <line class="divider-red" x1="373" y1="196" x2="373" y2="432"/>
+  <line class="divider-red-dash" x1="373" y1="440" x2="373" y2="854"/>
 
   <!-- Timeline Events -->
-  <line class="stem" x1="166" y1="432" x2="166" y2="310"/>
-  <circle class="dot" cx="166" cy="432" r="8"/>
-  <text class="ev-title" x="179" y="330">5 Oct</text>
-  <text class="ev-sub" x="179" y="356">Fix committed to</text>
-  <text class="ev-sub" x="179" y="381">the networking tree</text>
+  <line class="stem" x1="163" y1="432" x2="163" y2="310"/>
+  <circle class="dot" cx="163" cy="432" r="8"/>
+  <text class="ev-title" x="176" y="330">5 Oct</text>
+  <text class="ev-sub" x="176" y="356">Fix committed to</text>
+  <text class="ev-sub" x="176" y="381">the networking tree</text>
 
-  <circle class="dot-accent" cx="384" cy="432" r="8.5"/>
-  <text class="ev-title ev-title-accent" x="398" y="216">15 Oct</text>
-  <text class="ev-sub" x="398" y="242">CVE published</text>
+  <circle class="dot-accent" cx="373" cy="432" r="8.5"/>
+  <text class="ev-title ev-title-accent" x="387" y="216">15 Oct</text>
+  <text class="ev-sub" x="387" y="242">CVE published</text>
 
-  <line class="stem" x1="646" y1="432" x2="646" y2="196"/>
-  <circle class="dot" cx="646" cy="432" r="8"/>
-  <text class="ev-title" x="659" y="216">27 Oct</text>
-  <text class="ev-sub" x="659" y="242">Anthropic reports</text>
-  <text class="ev-sub" x="659" y="267">a root exploit</text>
+  <line class="stem" x1="625" y1="432" x2="625" y2="196"/>
+  <circle class="dot" cx="625" cy="432" r="8"/>
+  <text class="ev-title" x="638" y="216">27 Oct</text>
+  <text class="ev-sub" x="638" y="242">Anthropic reports</text>
+  <text class="ev-sub" x="638" y="267">a root exploit</text>
 
-  <line class="stem" x1="755" y1="432" x2="755" y2="310"/>
-  <circle class="dot" cx="755" cy="432" r="8"/>
-  <text class="ev-title" x="768" y="330">1 Nov</text>
-  <text class="ev-sub" x="768" y="356">Solana alert</text>
-  <text class="ev-sub" x="768" y="381">to validators</text>
+  <line class="stem" x1="730" y1="432" x2="730" y2="310"/>
+  <circle class="dot" cx="730" cy="432" r="8"/>
+  <text class="ev-title" x="743" y="330">1 Nov</text>
+  <text class="ev-sub" x="743" y="356">Solana alert</text>
+  <text class="ev-sub" x="743" y="381">to validators</text>
 
-  <line class="stem" x1="951" y1="432" x2="951" y2="196"/>
-  <circle class="dot" cx="951" cy="432" r="8"/>
-  <text class="ev-title" x="964" y="216">10 Nov</text>
-  <text class="ev-sub" x="964" y="242">Another remote TCP</text>
-  <text class="ev-sub" x="964" y="267">bug published</text>
+  <line class="stem" x1="919" y1="432" x2="919" y2="196"/>
+  <circle class="dot" cx="919" cy="432" r="8"/>
+  <text class="ev-title" x="932" y="216">10 Nov</text>
+  <text class="ev-sub" x="932" y="242">Another remote TCP</text>
+  <text class="ev-sub" x="932" y="267">bug published</text>
 
-  <line class="stem" x1="1474" y1="432" x2="1474" y2="310"/>
-  <circle class="dot" cx="1474" cy="432" r="8"/>
-  <text class="ev-title" x="1461" y="330" text-anchor="end">4 Dec</text>
-  <text class="ev-sub" x="1461" y="356" text-anchor="end">Last checked</text>
+  <line class="stem" x1="1507" y1="432" x2="1507" y2="310"/>
+  <circle class="dot" cx="1507" cy="432" r="8"/>
+  <text class="ev-title" x="1494" y="330" text-anchor="end">8 Dec</text>
+  <text class="ev-sub" x="1494" y="356" text-anchor="end">Last checked</text>
 
   <!-- Bar section header + inline swatch legend -->
-  <text class="mono-sm" x="398" y="514">DAYS FROM PUBLICATION TO A RELEASED FIXED KERNEL</text>
+  <text class="mono-sm" x="387" y="514">DAYS FROM PUBLICATION TO A RELEASED FIXED KERNEL</text>
   <g transform="translate(970, 498)">
     <rect class="bar-slate" x="0" y="2" width="16" height="16" rx="2"/>
     <text class="ev-muted" x="24" y="16">Fixed kernel released</text>
@@ -1233,35 +1233,35 @@ figcaption {
     <text class="ev-muted" x="242" y="16">Security notices out (day 26)</text>
   </g>
 
-  <rect class="bar-slate" x="384" y="544" width="44" height="44" rx="2"/>
-  <text class="ev-title" x="444" y="574">Debian: <tspan style="font-weight: 500;">1 to 2 days</tspan></text>
+  <rect class="bar-slate" x="373" y="544" width="42" height="44" rx="2"/>
+  <text class="ev-title" x="431" y="574">Debian: <tspan style="font-weight: 500;">1 to 2 days</tspan></text>
 
-  <rect class="bar-slate" x="384" y="614" width="371" height="44" rx="2"/>
-  <text class="ev-title" x="771" y="644">RHEL: <tspan style="font-weight: 500;">17 days</tspan></text>
+  <rect class="bar-slate" x="373" y="614" width="357" height="44" rx="2"/>
+  <text class="ev-title" x="746" y="644">RHEL: <tspan style="font-weight: 500;">17 days</tspan></text>
 
-  <rect class="bar-slate" x="384" y="684" width="469" height="44" rx="2"/>
-  <rect class="bar-slate-light" x="853" y="684" width="98" height="44" rx="2"/>
-  <line style="stroke: var(--fig-bg, #f3f0ea); stroke-width: 2;" x1="853" y1="684" x2="853" y2="728"/>
-  <text class="ev-title" x="967" y="704">Ubuntu LTS: <tspan style="font-weight: 500;">21 to 22 days</tspan></text>
-  <text class="ev-muted" x="967" y="728">Lighter band: +4 to 5 days to day-26 security notices</text>
+  <rect class="bar-slate" x="373" y="684" width="452" height="44" rx="2"/>
+  <rect class="bar-slate-light" x="825" y="684" width="94" height="44" rx="2"/>
+  <line style="stroke: var(--fig-bg, #f3f0ea); stroke-width: 2;" x1="825" y1="684" x2="825" y2="728"/>
+  <text class="ev-title" x="935" y="704">Ubuntu LTS: <tspan style="font-weight: 500;">21 to 22 days</tspan></text>
+  <text class="ev-muted" x="935" y="728">Extension: +4 to 5 days to day-26 security notices</text>
 
-  <polyline style="stroke: var(--accent, #a3303a); stroke-width: 1.8; fill: none;" points="376,706 354,706 354,790 376,790"/>
+  <polyline style="stroke: var(--accent, #a3303a); stroke-width: 1.8; fill: none;" points="365,706 343,706 343,790 365,790"/>
 
-  <rect class="bar-danger-box" x="384" y="766" width="1090" height="48" rx="2"/>
-  <text class="ev-title ev-title-accent" x="402" y="797" style="font-size: 20px; font-weight: 600;">Four specialized Ubuntu kernel builds: no released fix listed <tspan style="font-weight: 400;">(tracker updated 25 Nov)</tspan></text>
+  <rect class="bar-danger-box" x="373" y="766" width="1134" height="48" rx="2"/>
+  <text class="ev-title ev-title-accent" x="391" y="797" style="font-size: 20px; font-weight: 600;">Four specialized Ubuntu kernel builds: no released fix listed <tspan style="font-weight: 400;">(tracker updated 25 Nov)</tspan></text>
 
   <rect class="footer-bar" x="78" y="898" width="7" height="34" rx="1"/>
   <text class="footer-txt" x="102" y="924">Your distribution decides when you can patch.</text>
 </svg>
   </div>
-  <figcaption>Figure 3. CVE-2026-98432 from upstream networking-tree commit to distribution fixes, checked 4 December 2026.</figcaption>
+  <figcaption>Figure 3. CVE-2026-98432 from upstream networking-tree commit to distribution fixes, checked 8 December 2026.</figcaption>
 </figure>
 
 <h2>What a kernel bug reaches</h2>
 
 <p>Client diversity does not help here. Ethereum lists <a href="https://ethereum.org/developers/docs/nodes-and-clients/">12 client implementations</a> in six languages, yet about 96% of synced execution nodes tracked by <a href="https://ethernodes.org/os?synced=1">ethernodes</a> run Linux.</p>
 
-<p>The other networks on the cover are no different: Solana's lead client targets Ubuntu 24.04, Hyperliquid's <a href="https://github.com/hyperliquid-dex/node">node</a> runs only on that same release, the XRP Ledger's server is <a href="https://xrpl.org/docs/infrastructure/installation/system-requirements">recommended for production</a> only on Linux, and 73.6% of reachable clearnet Bitcoin nodes ran Linux in a <a href="https://viniciuscestarii.github.io/bitcoin-node-os-fingerprint/">1 December scan</a>. A remote kernel bug hits every exposed, unpatched host at once, regardless of client.</p>
+<p>The other networks on the cover are no different: Solana's lead client and Hyperliquid's <a href="https://github.com/hyperliquid-dex/node">node</a> both target Ubuntu 24.04, the XRP Ledger's server is <a href="https://xrpl.org/docs/infrastructure/installation/system-requirements">recommended for production</a> only on Linux, and 73.6% of reachable clearnet Bitcoin nodes ran Linux in a <a href="https://viniciuscestarii.github.io/bitcoin-node-os-fingerprint/">1 December scan</a>. A remote kernel bug hits every exposed, unpatched host at once, regardless of client.</p>
 
 <p>October's bug had limits: it relied on winning a timing race and was shown only on Multipath TCP. Now strip those limits away and imagine a remote bug that gives an attacker root access on a default Linux server with no login. No single flaw has combined both yet, but we already have both halves separately: November's crash bug (like 2019's SACK Panic before it) worked out of the box on default Linux, and October's bug proved a remote TCP flaw can yield root.</p>
 
@@ -1310,7 +1310,7 @@ figcaption {
   <div class="svg-frame">
 <svg class="chart-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" role="img" aria-labelledby="fig5-title fig5-desc">
   <title id="fig5-title">Liveness and Byzantine safety thresholds across five blockchain networks</title>
-  <desc id="fig5-desc">Comparison of offline stall thresholds and hostile safety thresholds for five networks on a 0 to 100 percent scale. Ethereum: more than 33.3% offline stalls finality; 33.3% hostile breaks safety. Solana (Alpenglow): more than 40% offline halts finality with a 20% marker where fast-path finality is lost; 20% hostile breaks safety. XRP Ledger: more than 20% offline (eight of 35 default validators) stops validation; more than about 20% misbehaving can threaten fork safety, while 80% is required to confirm an invalid transaction. Hyperliquid: 33.3% offline stops trading and contracts; 33.3% hostile breaks the honest-quorum assumption. Bitcoin: no fixed offline halt line; more than 50% of active hashrate breaks safety.</desc>
+  <desc id="fig5-desc">Comparison of offline stall thresholds and hostile safety thresholds for five networks on a 0 to 100 percent scale. Ethereum: more than 33.3% offline stalls finality; 33.3% hostile breaks safety. Solana (Alpenglow): more than 40% offline halts finality with a 20% marker where fast-path finality is lost; 20% hostile breaks safety. XRP Ledger: more than 20% offline (eight of 35 default validators) stops validation; more than about 20% misbehaving can threaten fork safety, while 80% is required to confirm an invalid transaction. Hyperliquid: 33.3% offline pauses trading and contracts; 33.3% hostile breaks the honest-quorum assumption. Bitcoin: no fixed offline halt line; more than 50% of active hashrate breaks safety.</desc>
   <rect class="bg" width="1600" height="1100"/>
 
   <!-- Header -->
@@ -1399,7 +1399,7 @@ figcaption {
     <text class="val-lbl" x="398" y="34">33.3%</text>
     <rect class="track" x="398" y="48" width="540" height="24" rx="2"/>
     <rect class="bar-slate" x="398" y="48" width="180.0" height="24" rx="2"/>
-    <text class="val-sub" x="398" y="98">Trading and contract execution stop together.</text>
+    <text class="val-sub" x="398" y="98">Consensus pauses across trading and contracts.</text>
 
     <text class="val-lbl" x="986" y="34">33.3%</text>
     <rect class="track" x="986" y="48" width="540" height="24" rx="2"/>
@@ -1440,9 +1440,7 @@ figcaption {
 
 <p>The XRP Ledger stalls long before it can be corrupted. Each server validates a ledger only when 80% of its trusted validators agree, so <a href="https://xrpl.org/docs/concepts/consensus-protocol/negative-unl">eight simultaneous failures</a> on the default list of 35 stop validation. More than about 20% misbehaving can threaten fork safety, whereas <a href="https://xrpl.org/docs/concepts/consensus-protocol/consensus-protections">approving an invalid transaction</a> requires 80% acting together.</p>
 
-<p>Hyperliquid has the thinnest margin of the five. It relies on one closed-source binary for a single Ubuntu release and one consensus engine, <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/hyperevm">HyperBFT</a>, carrying both trading and smart contracts. HyperBFT needs <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/staking">more than two-thirds of stake</a> to advance; lose a third and everything stops.</p>
-
-<p>On 4 December its three largest validators held 36.16% of active stake, all run by one organization, the Hyper Foundation (which ran five of the network's 27 active validators, holding 47.62% in total). That does not prove they share a host, kernel or provider. It does mean one operator, running one closed-source binary on one operating system, controls well over the third that halts the chain.</p>
+<p>Hyperliquid optimizes for low-latency throughput by running its order book and smart contracts on one consensus engine, <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/hyperevm">HyperBFT</a>, with validators running a single node binary on Ubuntu 24.04. Like other BFT chains, HyperBFT needs <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/staking">more than two-thirds of stake</a> to advance, so losing a third pauses both layers. On 8 December its three largest validators held 36.25% of active stake across a 27-validator active set. That does not mean they share a host or provider, only that stake concentration leaves a small number of Linux machines above the one-third halt line.</p>
 
 <figure>
 <div class="editorial-card">
@@ -1453,13 +1451,13 @@ figcaption {
       <p class="tile-eyebrow">Bitcoin</p>
       <p class="tile-num">2</p>
       <p class="tile-head">mining pools</p>
-      <p class="tile-body">found 46% of Bitcoin's blocks over the past month. The top five found 79%.</p>
+      <p class="tile-body">found 46% of Bitcoin's blocks in the month to 8 December. The top five found 79%.</p>
     </div>
     <div class="tile">
       <p class="tile-eyebrow">Hyperliquid</p>
       <p class="tile-num">3</p>
-      <p class="tile-head">validators (one operator)</p>
-      <p class="tile-body">held 36.16% of Hyperliquid's active stake on 4 December, above the one-third threshold; all three are run by the Hyper Foundation, whose five validators held 47.62%.</p>
+      <p class="tile-head">largest validators</p>
+      <p class="tile-body">held 36.25% of Hyperliquid's active stake on 8 December, just above the one-third threshold that pauses HyperBFT.</p>
     </div>
     <div class="tile">
       <p class="tile-eyebrow">XRP Ledger</p>
